@@ -24,7 +24,9 @@
     "build": "next build",
     "start": "next start",
     "debug": "NODE_OPTIONS='--inspect' next dev",
-    "test": "node --test"
+    "test": "node --test",
+    "export": "next build && next export",
+    "deploy": "deploy/deploy.sh"
   },
   "dependencies": {
     "next": "^12.3.7",
