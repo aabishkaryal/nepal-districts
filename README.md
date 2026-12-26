@@ -47,9 +47,11 @@ If you want to add new feature to the project, please raise an issue as well as 
 
 - Clone the repo
   `git clone https://github.com/aabishkaryal/nepal-districts.git`
+- Use Node 22 (22.18 or newer), e.g. with [fnm](https://github.com/Schniz/fnm)
+  `fnm use --install-if-missing`
 - Install dependencies
-  `yarn install`
+  `npm install`
 - Start next server
-  `yarn dev`
-- Run the tests (needs Node 22.18 or newer)
-  `yarn test`
+  `npm run dev`
+- Run the tests
+  `npm test`
