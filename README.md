@@ -66,5 +66,4 @@ Cloudflare needs these settings:
 
 - A proxied DNS record for `districts`
 - A cache rule for hostname `districts.aabishkararyal.com`: **Eligible for cache**, Edge TTL **Use cache-control header if present, use default Cloudflare caching behavior if not**, Browser TTL **Respect origin**. Without it Cloudflare doesn't cache the page itself.
-- Smart Tiered Cache on, so Cloudflare's data centers share one copy
 - Always Online off, because it stops Cloudflare serving the old copy during a refresh
