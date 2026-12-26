@@ -20,27 +20,34 @@ export default function ProgressText({
     0
   );
   const percentage = (totalVisibleArea / totalArea) * 100;
-  if (visibleDistrictIndices.length > 0) {
-    return (
-      <div className="px-4 text-center">
-        You named{' '}
-        <span className="text-violet-400 underline">
-          {visibleDistrictIndices.length}
-        </span>{' '}
-        districts, covering{' '}
-        <span className="text-violet-400 underline">
-          {percentage.toFixed(2)}%
-        </span>{' '}
-        area of Nepal.{' '}
-        <span
-          className="cursor-pointer text-violet-400 underline"
-          onClick={reset}
-        >
-          Reset
-        </span>
-      </div>
-    );
-  } else {
-    return <></>;
-  }
+  const named = visibleDistrictIndices.length;
+
+  return (
+    <div className="flex flex-col items-center space-y-3 px-4 text-center">
+      {named === districts.length ? (
+        <p className="font-semibold">
+          You named all {districts.length} districts of Nepal!
+        </p>
+      ) : (
+        <p>
+          You named{' '}
+          <span className="font-semibold">
+            {named} of {districts.length}
+          </span>{' '}
+          districts, covering{' '}
+          <span className="font-semibold">{percentage.toFixed(2)}%</span> of
+          Nepal&apos;s area.
+        </p>
+      )}
+      <button
+        type="button"
+        className={`rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 ${
+          named > 0 ? '' : 'invisible'
+        }`}
+        onClick={reset}
+      >
+        Reset
+      </button>
+    </div>
+  );
 }

@@ -23,10 +23,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "debug": "NODE_OPTIONS='--inspect' next dev"
+    "debug": "NODE_OPTIONS='--inspect' next dev",
+    "test": "node --test",
+    "export": "next build && next export",
+    "deploy": "deploy/deploy.sh"
   },
   "dependencies": {
-    "next": "latest",
+    "next": "^12.3.7",
     "react": "^17.0.2",
     "react-dom": "^17.0.2"
   },
