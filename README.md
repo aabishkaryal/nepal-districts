@@ -30,7 +30,7 @@ These are features I want to implement if this project gets some stars/tractions
 - [ ] ~~List districts by different factors like population, area. (Super hardcore)~~
 - [ ] Separate mode where user can guess the district by shape, location and maybe some facts
 - [ ] Better Error Handling
-- [ ] Multiple spelling support
+- [x] Multiple spelling support
 
 ### Contributing Guide:
 
@@ -39,7 +39,8 @@ Want to contribute? Please check the guidelines below:
 - Fork the repository
 - Create a feature/patch branch from main branch
 - Commit your changes
-- Push to the dev branch & open a pull request
+- Push your branch & open a pull request to the main branch
+
 If you want to add new feature to the project, please raise an issue as well as join our [Discord Server](https://dsc.gg/askbuddie) for discussion.
 
 ### Development Setup:
@@ -50,3 +51,5 @@ If you want to add new feature to the project, please raise an issue as well as 
   `yarn install`
 - Start next server
   `yarn dev`
+- Run the tests (needs Node 22.18 or newer)
+  `yarn test`

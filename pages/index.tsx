@@ -1,28 +1,27 @@
+import Head from 'next/head';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
 import DistrictData from '../data/districts.json';
 
 import DistrictMap from '../components/DistrictMap';
 import ProgressText from '../components/ProgressText';
+import { findDistricts } from '../lib/findDistricts';
 
 export default function Home() {
   const [visibleDistrictIndices, setVisibleDistrictIndices] = useState<
     number[]
-  >(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.visibleDistrictIndices
-        ? JSON.parse(localStorage.visibleDistrictIndices)
-        : [];
-    }
-    return [];
-  });
+  >([]);
 
+  // Loaded after the first render so that it matches the server's HTML.
   useEffect(() => {
-    localStorage.setItem(
-      'visibleDistrictIndices',
-      JSON.stringify(visibleDistrictIndices)
-    );
-  }, [visibleDistrictIndices]);
+    const saved = localStorage.getItem('visibleDistrictIndices');
+    if (saved) setVisibleDistrictIndices(JSON.parse(saved));
+  }, []);
+
+  const saveProgress = (indices: number[]) => {
+    setVisibleDistrictIndices(indices);
+    localStorage.setItem('visibleDistrictIndices', JSON.stringify(indices));
+  };
 
   const [error, setError] = useState('');
 
@@ -30,48 +29,64 @@ export default function Home() {
 
   const addDistrict = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (inputElementRef.current?.value) {
-      const userInput = inputElementRef.current.value;
-      const districtIndex = DistrictData.findIndex(
-        (d) => d.name.toLowerCase() === userInput.toLowerCase()
-      );
-      if (visibleDistrictIndices.includes(districtIndex)) {
-        setError(
-          `${DistrictData[districtIndex].name} has already been submitted.`
-        );
-      } else if (districtIndex >= 0) {
-        inputElementRef.current.value = '';
-        setVisibleDistrictIndices([...visibleDistrictIndices, districtIndex]);
-        setError('');
-      } else {
-        setError(`No district named ${userInput}`);
-      }
+    const userInput = inputElementRef.current?.value.trim();
+    if (!inputElementRef.current || !userInput) return;
+
+    const matches = findDistricts(DistrictData, userInput);
+    const newMatches = matches.filter(
+      (index) => !visibleDistrictIndices.includes(index)
+    );
+    if (matches.length === 0) {
+      setError(`No district named ${userInput}`);
+    } else if (newMatches.length === 0) {
+      const names = matches.map((index) => DistrictData[index].name);
+      setError(`You already named ${names.join(' and ')}.`);
+    } else {
+      inputElementRef.current.value = '';
+      saveProgress([...visibleDistrictIndices, ...newMatches]);
+      setError('');
     }
   };
 
   const resetProgress = () => {
-    setVisibleDistrictIndices([]);
+    if (!window.confirm('Clear all the districts you have named?')) return;
+    saveProgress([]);
+    setError('');
   };
 
   return (
-    <div className="flex min-h-screen w-screen flex-col items-center justify-center space-y-10">
+    <div className="flex min-h-screen w-full flex-col items-center justify-center space-y-6 py-8 text-slate-800">
+      <Head>
+        <title>Name the districts of Nepal</title>
+        <meta
+          name="description"
+          content="How many of Nepal's 77 districts can you name? Type a district and watch the map fill in."
+        />
+      </Head>
+
       <h1 className="px-4 text-center text-xl font-bold sm:text-2xl md:text-3xl">
         How many districts of Nepal can you name?
       </h1>
 
       <form
         onSubmit={addDistrict}
-        className="flex w-full flex-col items-center justify-center space-y-4 px-6"
+        className="flex w-full flex-col items-center justify-center space-y-2 px-6"
       >
         <input
           ref={inputElementRef}
           type="text"
-          placeholder="Try 'Kathmandu' or 'kathmandu'"
-          className="w-full max-w-[320px] rounded-md border-2 border-orange-500 px-4 py-2 transition-all"
+          aria-label="District name"
+          placeholder="Type a district, e.g. Kathmandu"
+          autoComplete="off"
+          spellCheck={false}
+          className="w-full max-w-[320px] rounded-md border-2 border-orange-500 px-4 py-2 outline-none transition-all focus:ring-4 focus:ring-orange-200"
         />
-        {error != '' && (
-          <div className="w-full text-center text-sm text-red-500">{error}</div>
-        )}
+        <div
+          role="alert"
+          className="min-h-[1.25rem] w-full text-center text-sm text-red-600"
+        >
+          {error}
+        </div>
       </form>
 
       <DistrictMap
